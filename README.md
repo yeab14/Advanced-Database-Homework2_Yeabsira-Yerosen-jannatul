@@ -85,3 +85,145 @@ Key Observation: As numQueriesPerTask increases from 50 to 200, each writer requ
 1. Open LockingTable.java.
 2. In main(), configure Writer.waitingStrategy (0, 1, or 2) and LockingTable.numQueriesPerTask.
 3. Run LockingTable.main().
+
+## Homework 4 — Isolation levels and timestamp-based deadlock avoidance (Yerosen)
+
+### Isolation levels and deadlock experiments
+
+The [locking benchmark](TimestampLockingTable.java) reuses the supplied table,
+reader, writer and semaphore-based locks. The baseline supports all four
+isolation levels and uses incremental acquisition in the row-locking modes.
+It reports reader executions, writer completion time, dirty reads and
+non-repeatable reads.
+
+Results from the validation run with 10 writers, 100 updates per writer and
+5,000,000 tuples:
+
+| Isolation level | Writer time (ms) | Reader executions | Dirty reads | Non-repeatable reads |
+|---|---:|---:|---:|---:|
+| Read uncommitted | 2,027 | 42 | 20,903 | 459 |
+| Read committed | 2,048 | 1 | 0 | 14 |
+| Repeatable read | Deadlock (timeout) | 0 | — | — |
+| Serializable | 10,326 | 3 | 0 | 0 |
+
+Read uncommitted uses no locks in this simulator. Read committed prevents
+dirty reads by holding write locks until commit and releasing each read
+lock after use. Repeatable read also retains read locks
+across the two scans. Serializable uses an exclusive table lock. All
+completed repeatable-read and serializable baseline runs had zero anomalies.
+One writer executing one update completed successfully, while one writer
+executing 100 updates deadlocked with the reader under repeatable read.
+
+### Timestamp-based deadlock avoidance
+
+- **Oldest-first:** an older requester aborts a younger transaction holding
+  the required lock.
+- **Youngest-first:** a younger requester aborts an older transaction holding
+  the required lock.
+
+Each transaction receives a timestamp and retains it on retry. A shared
+monitor synchronizes ownership, cancellation and commit. The aborted writer
+restores its original tuple values before releasing its locks and retries
+the transaction. Priority-ordered waits prevent circular waits between
+uncancelled transactions.
+
+All 14 timestamp runs completed, including 20 writers with 200 updates
+each. Every run had zero dirty reads. Under repeatable read, there were
+also zero non-repeatable reads. The tests cover conflicting writes,
+rollback, lock release, interrupted read-lock acquisition and retry.
+
+Repeatable-read validation results with 10 writers:
+
+| Updates per writer | Strategy | Writer time (ms) | Total time (ms) | Reader executions |
+|---:|---|---:|---:|---:|
+| 50 | Oldest-first | 1,416 | 1,820 | 2 |
+| 50 | Youngest-first | 1,043 | 1,355 | 1 |
+| 100 | Oldest-first | 2,834 | 3,144 | 3 |
+| 100 | Youngest-first | 2,110 | 2,486 | 1 |
+| 200 | Oldest-first | 4,521 | 4,871 | 2 |
+| 200 | Youngest-first | 4,168 | 4,487 | 1 |
+
+The total time includes the reader's final two-scan transaction and is
+the metric to use for comparison with the atomic lock-acquisition
+experiment. Timings depend on the machine and transaction scheduling.
+
+### How to test isolation levels and deadlock avoidance
+
+Run the commands from the repository root. Check that Java 21 or later is
+installed.
+
+```bash
+java -version
+javac -version
+```
+
+#### Step 1 — Run the correctness tests
+
+```bash
+./hw4 test
+```
+
+The final message should be `Both timestamp policies passed rollback and
+lock-release tests.`
+
+#### Step 2 — Test the four isolation levels
+
+The [hw4 launcher](hw4) compiles and runs the benchmark. Pass the strategy
+and isolation level, with optional writer and update counts. The defaults
+are 10 writers and 100 updates per writer. Run `./hw4 --help` for usage.
+
+```bash
+./hw4 baseline ru
+./hw4 baseline rc
+timeout 35s ./hw4 baseline rr
+./hw4 baseline serial
+```
+
+Compare the `[RESULT]` lines. Read uncommitted can show both anomalies,
+read committed must have zero dirty reads, and serializable must have
+zero of both. The repeatable-read baseline may print `Deadlock?`
+repeatedly until the timeout stops it.
+
+#### Step 3 — Test deadlocks with one writer
+
+```bash
+./hw4 baseline rr 1 1
+timeout 35s ./hw4 baseline rr 1 100
+```
+
+The first run should complete. In the recorded 100-update run the reader
+and writer waited for each other's locks until the timeout. A timeout
+is expected in this deadlock experiment.
+
+#### Step 4 — Test oldest-first and youngest-first
+
+```bash
+./hw4 oldest_first rr
+./hw4 youngest_first rr
+./hw4 oldest_first rc
+./hw4 youngest_first rc
+```
+
+Both strategies should print `[WRITERS DONE] 10 of 10`. Under repeatable
+read, `dirty_reads` and `non_repeatable_reads` should both be zero. Read
+committed allows non-repeatable reads. The abort counts depend on the
+order in which the transactions request locks.
+
+#### Step 5 — Compare workload sizes
+
+```bash
+for queries in 50 200; do
+  ./hw4 oldest_first rr 10 "$queries"
+  ./hw4 youngest_first rr 10 "$queries"
+done
+./hw4 oldest_first rr 20 200
+./hw4 youngest_first rr 20 200
+```
+
+Compare `writer_ms` (time until all writers complete), `total_ms` (also
+includes the reader's last transaction), and `reader_executions` (number
+of completed pairs of full-table scans).
+
+See the [detailed isolation and deadlock-avoidance report](docs/homework4-isolation-and-deadlock-avoidance.md)
+for the synchronization explanation, full benchmark tables, and assignment
+verification results.
