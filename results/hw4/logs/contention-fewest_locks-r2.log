@@ -1,0 +1,27 @@
+Creating Table with isolation level REPEATABLE_READ with 5000000 tuples
+Creating DB [DONE]
+Task 4: policy=FEWEST_LOCKS detection=EAGER isolation=REPEATABLE_READ writers=10 queries=40 hot=150
+[DEADLOCK 1] T8(t9) -> R(t0) -> T8 | victim T8 | policy FEWEST_LOCKS | found by T8 | resolved 0.07 ms after the cycle closed
+[DEADLOCK 2] T5(t6) -> R(t0) -> T5 | victim T5 | policy FEWEST_LOCKS | found by T5 | resolved 0.08 ms after the cycle closed
+[DEADLOCK 3] T2(t3) -> R(t0) -> T2 | victim T2 | policy FEWEST_LOCKS | found by T2 | resolved 0.10 ms after the cycle closed
+[DEADLOCK 4] T0(t1) -> R(t0) -> T0 | victim T0 | policy FEWEST_LOCKS | found by T0 | resolved 0.27 ms after the cycle closed
+[DEADLOCK 5] R(t0) -> T6(t7) -> R | victim T6 | policy FEWEST_LOCKS | found by R | resolved 0.16 ms after the cycle closed
+[DEADLOCK 6] T4(t5) -> R(t0) -> T4 | victim T4 | policy FEWEST_LOCKS | found by T4 | resolved 0.32 ms after the cycle closed
+[DEADLOCK 7] T1(t2) -> T3(t4) -> R(t0) -> T1 | victim T3 | policy FEWEST_LOCKS | found by T1 | resolved 0.23 ms after the cycle closed
+[DEADLOCK 8] T1(t2) -> R(t0) -> T1 | victim T1 | policy FEWEST_LOCKS | found by T1 | resolved 0.16 ms after the cycle closed
+[DEADLOCK 9] R(t0) -> T7(t8) -> R | victim T7 | policy FEWEST_LOCKS | found by R | resolved 0.15 ms after the cycle closed
+[DEADLOCK 10] T3(t4) -> R(t0) -> T3 | victim T3 | policy FEWEST_LOCKS | found by T3 | resolved 0.16 ms after the cycle closed
+Reader finished query 0 needed 909 avg run time is 909
+Done task 0. I am finisher number 1
+Done task 1. I am finisher number 2
+Done task 3. I am finisher number 3
+Done task 2. I am finisher number 4
+Done task 4. I am finisher number 5
+Done task 5. I am finisher number 6
+Done task 6. I am finisher number 7
+Done task 7. I am finisher number 8
+Done task 8. I am finisher number 9
+Reader finished query 1 needed 5135 avg run time is 3022
+Done task 9. I am finisher number 10
+Reader finished query 2 needed 724 avg run time is 2256
+[RESULT] task=4 policy=FEWEST_LOCKS detection=EAGER interval_ms=0 isolation=REPEATABLE_READ writers=10 queries=40 hot=150 writer_ms=6220 total_ms=6769 reader_executions=3 dirty_reads=0 non_repeatable_reads=0 lock_waits=293 deadlocks=96 longest_cycle=5 writer_aborts=80 reader_aborts=16 max_aborts_one_txn=17 detection_runs=493 detection_ms=37.183 avg_resolve_ms=0.088 max_resolve_ms=0.325 verified=OK

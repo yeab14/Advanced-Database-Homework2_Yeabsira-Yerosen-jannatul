@@ -1,0 +1,16 @@
+Creating Table with isolation level REPEATABLE_READ with 5000000 tuples
+Creating DB [DONE]
+Task 4: policy=REQUESTER detection=EAGER isolation=REPEATABLE_READ writers=10 queries=50 hot=0
+[DEADLOCK 1] T0(t0) -> R(t1) -> T0 | victim R | policy REQUESTER | found by T0 | resolved 0.22 ms after the cycle closed
+Done task 4. I am finisher number 4
+Done task 1. I am finisher number 2
+Done task 2. I am finisher number 3
+Done task 3. I am finisher number 1
+Done task 7. I am finisher number 5
+Done task 0. I am finisher number 6
+Done task 6. I am finisher number 7
+Done task 8. I am finisher number 8
+Done task 5. I am finisher number 9
+Done task 9. I am finisher number 10
+Reader finished query 0 needed 1549 avg run time is 1549
+[RESULT] task=4 policy=REQUESTER detection=EAGER interval_ms=0 isolation=REPEATABLE_READ writers=10 queries=50 hot=0 writer_ms=1039 total_ms=1559 reader_executions=1 dirty_reads=0 non_repeatable_reads=0 lock_waits=8 deadlocks=1 longest_cycle=2 writer_aborts=0 reader_aborts=1 max_aborts_one_txn=1 detection_runs=16 detection_ms=11.416 avg_resolve_ms=0.217 max_resolve_ms=0.217 verified=OK

@@ -1,0 +1,18 @@
+Creating Table with isolation level REPEATABLE_READ with 5000000 tuples
+Creating DB [DONE]
+Task 4: policy=YOUNGEST detection=TIMEOUT:100ms isolation=REPEATABLE_READ writers=10 queries=100 hot=0
+[DEADLOCK 1] R(t2) -> T6(t7) -> R | victim T6 | policy YOUNGEST | found by R | resolved 54.99 ms after the cycle closed
+Done task 1. I am finisher number 1
+Done task 7. I am finisher number 2
+Done task 5. I am finisher number 3
+[DEADLOCK 2] R(t2) -> T6(t7) -> R | victim T6 | policy YOUNGEST | found by R | resolved 22.77 ms after the cycle closed
+[DEADLOCK 3] T0(t0) -> R(t2) -> T0 | victim R | policy YOUNGEST | found by T0 | resolved 37.80 ms after the cycle closed
+Done task 2. I am finisher number 4
+Done task 8. I am finisher number 5
+Done task 0. I am finisher number 6
+Done task 3. I am finisher number 7
+Done task 4. I am finisher number 8
+Done task 9. I am finisher number 9
+Done task 6. I am finisher number 10
+Reader finished query 0 needed 2915 avg run time is 2915
+[RESULT] task=4 policy=YOUNGEST detection=TIMEOUT interval_ms=100 isolation=REPEATABLE_READ writers=10 queries=100 hot=0 writer_ms=2359 total_ms=2925 reader_executions=1 dirty_reads=0 non_repeatable_reads=0 lock_waits=13 deadlocks=3 longest_cycle=2 writer_aborts=2 reader_aborts=1 max_aborts_one_txn=2 detection_runs=53 detection_ms=18.692 avg_resolve_ms=38.524 max_resolve_ms=54.992 verified=OK

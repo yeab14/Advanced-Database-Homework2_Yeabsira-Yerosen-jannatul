@@ -1,0 +1,24 @@
+Creating Table with isolation level REPEATABLE_READ with 5000000 tuples
+Creating DB [DONE]
+Task 4: policy=REQUESTER detection=EAGER isolation=REPEATABLE_READ writers=10 queries=200 hot=0
+[DEADLOCK 1] T3(t4) -> R(t1) -> T3 | victim T3 | policy REQUESTER | found by T3 | resolved 0.14 ms after the cycle closed
+[DEADLOCK 2] R(t1) -> T0(t0) -> R | victim R | policy REQUESTER | found by R | resolved 0.18 ms after the cycle closed
+Done task 7. I am finisher number 1
+Done task 6. I am finisher number 2
+Done task 1. I am finisher number 3
+Done task 4. I am finisher number 4
+Done task 0. I am finisher number 5
+Done task 2. I am finisher number 6
+Done task 5. I am finisher number 7
+Done task 8. I am finisher number 8
+Done task 3. I am finisher number 9
+[DEADLOCK 3] R(t1) -> T9(t10) -> R | victim T9 | policy REQUESTER | found by R | resolved 0.07 ms after the cycle closed
+[DEADLOCK 4] T9(t10) -> R(t1) -> T9 | victim T9 | policy REQUESTER | found by T9 | resolved 0.07 ms after the cycle closed
+[DEADLOCK 5] R(t1) -> T9(t10) -> R | victim T9 | policy REQUESTER | found by R | resolved 0.13 ms after the cycle closed
+Reader finished query 0 needed 3196 avg run time is 3196
+[DEADLOCK 6] T9(t10) -> R(t11) -> T9 | victim R | policy REQUESTER | found by T9 | resolved 0.07 ms after the cycle closed
+[DEADLOCK 7] R(t11) -> T9(t10) -> R | victim R | policy REQUESTER | found by R | resolved 0.07 ms after the cycle closed
+[DEADLOCK 8] T9(t10) -> R(t11) -> T9 | victim R | policy REQUESTER | found by T9 | resolved 0.12 ms after the cycle closed
+Done task 9. I am finisher number 10
+Reader finished query 1 needed 2642 avg run time is 2919
+[RESULT] task=4 policy=REQUESTER detection=EAGER interval_ms=0 isolation=REPEATABLE_READ writers=10 queries=200 hot=0 writer_ms=5235 total_ms=5840 reader_executions=2 dirty_reads=0 non_repeatable_reads=0 lock_waits=26 deadlocks=8 longest_cycle=2 writer_aborts=4 reader_aborts=4 max_aborts_one_txn=3 detection_runs=80 detection_ms=19.823 avg_resolve_ms=0.107 max_resolve_ms=0.181 verified=OK

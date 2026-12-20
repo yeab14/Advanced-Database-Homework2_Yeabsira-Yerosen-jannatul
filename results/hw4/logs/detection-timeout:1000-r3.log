@@ -1,0 +1,20 @@
+Creating Table with isolation level REPEATABLE_READ with 5000000 tuples
+Creating DB [DONE]
+Task 4: policy=YOUNGEST detection=TIMEOUT:1000ms isolation=REPEATABLE_READ writers=10 queries=100 hot=0
+Done task 7. I am finisher number 1
+Done task 1. I am finisher number 2
+Done task 5. I am finisher number 3
+[DEADLOCK 1] R(t1) -> T6(t7) -> R | victim T6 | policy YOUNGEST | found by R | resolved 443.71 ms after the cycle closed
+[DEADLOCK 2] T0(t0) -> R(t1) -> T0 | victim R | policy YOUNGEST | found by T0 | resolved 458.74 ms after the cycle closed
+Done task 2. I am finisher number 4
+Done task 8. I am finisher number 5
+Done task 0. I am finisher number 6
+Done task 9. I am finisher number 7
+Done task 3. I am finisher number 8
+Done task 4. I am finisher number 9
+[DEADLOCK 3] R(t1) -> T6(t7) -> R | victim T6 | policy YOUNGEST | found by R | resolved 980.39 ms after the cycle closed
+Reader finished query 0 needed 3691 avg run time is 3691
+[DEADLOCK 4] R(t11) -> T6(t7) -> R | victim R | policy YOUNGEST | found by R | resolved 490.20 ms after the cycle closed
+Done task 6. I am finisher number 10
+Reader finished query 1 needed 2068 avg run time is 2879
+[RESULT] task=4 policy=YOUNGEST detection=TIMEOUT interval_ms=1000 isolation=REPEATABLE_READ writers=10 queries=100 hot=0 writer_ms=5155 total_ms=5762 reader_executions=2 dirty_reads=0 non_repeatable_reads=0 lock_waits=18 deadlocks=4 longest_cycle=2 writer_aborts=2 reader_aborts=2 max_aborts_one_txn=2 detection_runs=6 detection_ms=7.182 avg_resolve_ms=593.258 max_resolve_ms=980.388 verified=OK

@@ -1,0 +1,26 @@
+Creating Table with isolation level REPEATABLE_READ with 5000000 tuples
+Creating DB [DONE]
+Task 4: policy=YOUNGEST detection=TIMEOUT:10ms isolation=REPEATABLE_READ writers=10 queries=100 hot=0
+[DEADLOCK 1] R(t0) -> T6(t7) -> R | victim T6 | policy YOUNGEST | found by R | resolved 7.60 ms after the cycle closed
+Done task 7. I am finisher number 2
+Done task 5. I am finisher number 1
+Done task 1. I am finisher number 3
+[DEADLOCK 2] R(t0) -> T6(t7) -> R | victim T6 | policy YOUNGEST | found by R | resolved 4.73 ms after the cycle closed
+[DEADLOCK 3] T0(t1) -> R(t0) -> T0 | victim T0 | policy YOUNGEST | found by T0 | resolved 4.16 ms after the cycle closed
+[DEADLOCK 4] T8(t9) -> R(t0) -> T8 | victim T8 | policy YOUNGEST | found by T8 | resolved 9.09 ms after the cycle closed
+[DEADLOCK 5] T3(t4) -> R(t0) -> T3 | victim T3 | policy YOUNGEST | found by T3 | resolved 8.03 ms after the cycle closed
+[DEADLOCK 6] T2(t3) -> R(t0) -> T2 | victim T2 | policy YOUNGEST | found by T2 | resolved 9.34 ms after the cycle closed
+[DEADLOCK 7] R(t0) -> T9(t10) -> R | victim T9 | policy YOUNGEST | found by R | resolved 5.19 ms after the cycle closed
+[DEADLOCK 8] R(t0) -> T9(t10) -> R | victim T9 | policy YOUNGEST | found by R | resolved 3.68 ms after the cycle closed
+[DEADLOCK 9] R(t0) -> T2(t3) -> R | victim T2 | policy YOUNGEST | found by R | resolved 2.60 ms after the cycle closed
+[DEADLOCK 10] T4(t5) -> R(t0) -> T4 | victim T4 | policy YOUNGEST | found by T4 | resolved 0.71 ms after the cycle closed
+Reader finished query 0 needed 2464 avg run time is 2464
+Done task 9. I am finisher number 4
+Done task 8. I am finisher number 5
+Done task 2. I am finisher number 6
+Done task 6. I am finisher number 7
+Done task 0. I am finisher number 8
+Done task 3. I am finisher number 9
+Done task 4. I am finisher number 10
+Reader finished query 1 needed 1691 avg run time is 2077
+[RESULT] task=4 policy=YOUNGEST detection=TIMEOUT interval_ms=10 isolation=REPEATABLE_READ writers=10 queries=100 hot=0 writer_ms=3581 total_ms=4157 reader_executions=2 dirty_reads=0 non_repeatable_reads=0 lock_waits=70 deadlocks=25 longest_cycle=2 writer_aborts=24 reader_aborts=1 max_aborts_one_txn=5 detection_runs=1216 detection_ms=75.020 avg_resolve_ms=5.607 max_resolve_ms=10.094 verified=OK
