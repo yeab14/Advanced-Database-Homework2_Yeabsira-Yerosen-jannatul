@@ -1,0 +1,24 @@
+Creating Table with isolation level REPEATABLE_READ with 5000000 tuples
+Creating DB [DONE]
+Task 4: policy=YOUNGEST detection=TIMEOUT:10ms isolation=REPEATABLE_READ writers=10 queries=100 hot=0
+[DEADLOCK 1] R(t2) -> T6(t7) -> R | victim T6 | policy YOUNGEST | found by R | resolved 0.38 ms after the cycle closed
+Done task 5. I am finisher number 3
+Done task 1. I am finisher number 2
+Done task 7. I am finisher number 1
+[DEADLOCK 2] T0(t0) -> R(t2) -> T0 | victim R | policy YOUNGEST | found by T0 | resolved 4.65 ms after the cycle closed
+Done task 2. I am finisher number 4
+Done task 8. I am finisher number 5
+Done task 0. I am finisher number 6
+Done task 3. I am finisher number 7
+Done task 4. I am finisher number 8
+[DEADLOCK 3] R(t2) -> T6(t7) -> R | victim T6 | policy YOUNGEST | found by R | resolved 8.75 ms after the cycle closed
+[DEADLOCK 4] R(t2) -> T9(t10) -> R | victim T9 | policy YOUNGEST | found by R | resolved 0.19 ms after the cycle closed
+[DEADLOCK 5] R(t2) -> T9(t10) -> R | victim T9 | policy YOUNGEST | found by R | resolved 1.59 ms after the cycle closed
+[DEADLOCK 6] T9(t10) -> R(t2) -> T9 | victim T9 | policy YOUNGEST | found by T9 | resolved 7.46 ms after the cycle closed
+Reader finished query 0 needed 2426 avg run time is 2426
+[DEADLOCK 7] R(t11) -> T6(t7) -> R | victim R | policy YOUNGEST | found by R | resolved 8.24 ms after the cycle closed
+Done task 6. I am finisher number 9
+[DEADLOCK 8] T9(t10) -> R(t11) -> T9 | victim R | policy YOUNGEST | found by T9 | resolved 2.42 ms after the cycle closed
+Done task 9. I am finisher number 10
+Reader finished query 1 needed 1822 avg run time is 2124
+[RESULT] task=4 policy=YOUNGEST detection=TIMEOUT interval_ms=10 isolation=REPEATABLE_READ writers=10 queries=100 hot=0 writer_ms=3763 total_ms=4250 reader_executions=2 dirty_reads=0 non_repeatable_reads=0 lock_waits=32 deadlocks=8 longest_cycle=2 writer_aborts=5 reader_aborts=3 max_aborts_one_txn=3 detection_runs=672 detection_ms=21.509 avg_resolve_ms=4.212 max_resolve_ms=8.753 verified=OK

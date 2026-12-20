@@ -1,0 +1,22 @@
+Creating Table with isolation level REPEATABLE_READ with 5000000 tuples
+Creating DB [DONE]
+Done task 3. I am finisher number 5
+Done task 2. I am finisher number 3
+Done task 5. I am finisher number 6
+Done task 1. I am finisher number 1
+Done task 0. I am finisher number 2
+Done task 4. I am finisher number 4
+Done task 6. I am finisher number 7
+Done task 7. I am finisher number 8
+Done task 9. I am finisher number 9
+Reader finished query 0 needed 1744 avg run time is 1744
+Reader finished query 1 needed 493 avg run time is 1118
+Reader finished query 2 needed 463 avg run time is 900
+Reader finished query 3 needed 299 avg run time is 749
+Reader finished query 4 needed 383 avg run time is 676
+Reader finished query 5 needed 295 avg run time is 612
+Reader finished query 6 needed 336 avg run time is 573
+Reader finished query 7 needed 288 avg run time is 537
+Done task 8. I am finisher number 10
+Reader finished query 8 needed 975 avg run time is 586
+[RESULT] task=3 strategy=WAIT_2 isolation=REPEATABLE_READ writers=10 queries=50 writer_ms=4818 total_ms=5279 reader_executions=9 dirty_reads=0 non_repeatable_reads=0

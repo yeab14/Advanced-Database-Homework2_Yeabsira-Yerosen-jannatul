@@ -1,0 +1,43 @@
+Creating Table with isolation level REPEATABLE_READ with 5000000 tuples
+Creating DB [DONE]
+Done task 1. I am finisher number 5
+Done task 6. I am finisher number 7
+Done task 8. I am finisher number 1
+Done task 2. I am finisher number 4
+Done task 7. I am finisher number 3
+Done task 3. I am finisher number 8
+Done task 4. I am finisher number 6
+Done task 0. I am finisher number 2
+Done task 5. I am finisher number 9
+Reader finished query 0 needed 2725 avg run time is 2725
+Reader finished query 1 needed 565 avg run time is 1645
+Reader finished query 2 needed 454 avg run time is 1248
+Reader finished query 3 needed 368 avg run time is 1028
+Reader finished query 4 needed 287 avg run time is 879
+Reader finished query 5 needed 318 avg run time is 786
+Reader finished query 6 needed 290 avg run time is 715
+Reader finished query 7 needed 361 avg run time is 671
+Reader finished query 8 needed 296 avg run time is 629
+Reader finished query 9 needed 291 avg run time is 595
+Reader finished query 10 needed 335 avg run time is 571
+Reader finished query 11 needed 408 avg run time is 558
+Reader finished query 12 needed 335 avg run time is 541
+Reader finished query 13 needed 355 avg run time is 527
+Reader finished query 14 needed 301 avg run time is 512
+Reader finished query 15 needed 385 avg run time is 504
+Reader finished query 16 needed 315 avg run time is 493
+Reader finished query 17 needed 349 avg run time is 485
+Reader finished query 18 needed 345 avg run time is 478
+Reader finished query 19 needed 381 avg run time is 473
+Reader finished query 20 needed 396 avg run time is 469
+Reader finished query 21 needed 380 avg run time is 465
+Reader finished query 22 needed 288 avg run time is 457
+Reader finished query 23 needed 333 avg run time is 452
+Reader finished query 24 needed 304 avg run time is 446
+Reader finished query 25 needed 318 avg run time is 441
+Reader finished query 26 needed 279 avg run time is 435
+Reader finished query 27 needed 363 avg run time is 433
+Reader finished query 28 needed 341 avg run time is 429
+Done task 9. I am finisher number 10
+Reader finished query 29 needed 2356 avg run time is 494
+[RESULT] task=3 strategy=WAIT_2 isolation=REPEATABLE_READ writers=10 queries=200 writer_ms=14516 total_ms=14825 reader_executions=30 dirty_reads=0 non_repeatable_reads=0

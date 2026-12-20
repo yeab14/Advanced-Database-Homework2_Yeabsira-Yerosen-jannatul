@@ -1,0 +1,16 @@
+Creating Table with isolation level REPEATABLE_READ with 5000000 tuples
+Creating DB [DONE]
+Strategy: YOUNGEST_FIRST, writers: 10, queries: 100
+Done task 6. I am finisher number 4
+Done task 4. I am finisher number 8
+Done task 1. I am finisher number 9
+Done task 8. I am finisher number 2
+Done task 5. I am finisher number 1
+Done task 7. I am finisher number 5
+Done task 2. I am finisher number 6
+Done task 3. I am finisher number 7
+Done task 0. I am finisher number 3
+Done task 9. I am finisher number 10
+[WRITERS DONE] 10 of 10 in 2216 ms
+Reader finished query 0 needed 2941 avg run time is 2941
+[RESULT] strategy=YOUNGEST_FIRST isolation=REPEATABLE_READ writers=10 queries=100 writer_ms=2216 total_ms=2948 reader_executions=1 dirty_reads=0 non_repeatable_reads=0 writer_aborts=0 reader_aborts=2

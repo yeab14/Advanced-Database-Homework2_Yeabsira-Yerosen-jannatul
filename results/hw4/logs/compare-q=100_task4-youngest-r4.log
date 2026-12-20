@@ -1,0 +1,24 @@
+Creating Table with isolation level REPEATABLE_READ with 5000000 tuples
+Creating DB [DONE]
+Task 4: policy=YOUNGEST detection=EAGER isolation=REPEATABLE_READ writers=10 queries=100 hot=0
+[DEADLOCK 1] T6(t7) -> R(t2) -> T6 | victim T6 | policy YOUNGEST | found by T6 | resolved 0.23 ms after the cycle closed
+[DEADLOCK 2] R(t2) -> T0(t0) -> R | victim R | policy YOUNGEST | found by R | resolved 0.14 ms after the cycle closed
+Done task 7. I am finisher number 2
+Done task 1. I am finisher number 1
+Done task 5. I am finisher number 3
+Done task 2. I am finisher number 4
+Done task 8. I am finisher number 5
+Done task 0. I am finisher number 6
+Done task 3. I am finisher number 7
+Done task 4. I am finisher number 8
+[DEADLOCK 3] T6(t7) -> R(t2) -> T6 | victim T6 | policy YOUNGEST | found by T6 | resolved 0.18 ms after the cycle closed
+[DEADLOCK 4] T9(t10) -> R(t2) -> T9 | victim T9 | policy YOUNGEST | found by T9 | resolved 0.19 ms after the cycle closed
+[DEADLOCK 5] T9(t10) -> R(t2) -> T9 | victim T9 | policy YOUNGEST | found by T9 | resolved 0.13 ms after the cycle closed
+[DEADLOCK 6] R(t2) -> T9(t10) -> R | victim T9 | policy YOUNGEST | found by R | resolved 0.15 ms after the cycle closed
+Reader finished query 0 needed 2353 avg run time is 2353
+[DEADLOCK 7] T6(t7) -> R(t11) -> T6 | victim R | policy YOUNGEST | found by T6 | resolved 0.23 ms after the cycle closed
+Done task 6. I am finisher number 9
+[DEADLOCK 8] R(t11) -> T9(t10) -> R | victim R | policy YOUNGEST | found by R | resolved 0.15 ms after the cycle closed
+Done task 9. I am finisher number 10
+Reader finished query 1 needed 1906 avg run time is 2129
+[RESULT] task=4 policy=YOUNGEST detection=EAGER interval_ms=0 isolation=REPEATABLE_READ writers=10 queries=100 hot=0 writer_ms=3705 total_ms=4260 reader_executions=2 dirty_reads=0 non_repeatable_reads=0 lock_waits=32 deadlocks=8 longest_cycle=2 writer_aborts=5 reader_aborts=3 max_aborts_one_txn=3 detection_runs=90 detection_ms=28.138 avg_resolve_ms=0.176 max_resolve_ms=0.234 verified=OK

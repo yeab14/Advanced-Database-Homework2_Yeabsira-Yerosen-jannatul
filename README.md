@@ -1,4 +1,42 @@
-Homework 4: Concurrency Control, System Setting & Atomic Lock-Acquisition (Task 3)
+# Advanced Databases – Homework 4
+
+Group: Yerosen Hunduma Demise, Jannatul Ferdousi Sohana, Yeabsira Dereje Alemayhu
+
+| Task | Done by | Report |
+|---|---|---|
+| 1. Isolation levels | Yerosen | [docs/homework4-isolation-and-deadlock-avoidance.md](docs/homework4-isolation-and-deadlock-avoidance.md) |
+| 2. Deadlock avoidance (timestamps) | Yerosen | same report |
+| 3. Atomic lock acquisition | Sohana | [section below](#homework-4-concurrency-control-system-setting--atomic-lock-acquisition-task-3) |
+| 4. Deadlock detection | Yeabsira | [docs/homework4-task4-deadlock-detection.md](docs/homework4-task4-deadlock-detection.md) |
+
+## How to run
+
+Requires Java 21 or newer. Run every command from the repository root. No code changes are needed.
+
+| Step | Command | Expected result |
+|---|---|---|
+| Tests, Tasks 1–2 | `./hw4 test` | `Both timestamp policies passed rollback and lock-release tests.` |
+| Tests, Task 4 | `./hw4-task4 test` | `All 16 Task 4 tests passed.` |
+| Task 1 | `./hw4 baseline ru` | dirty reads > 0 |
+| | `./hw4 baseline rc` | `dirty_reads=0` |
+| | `./hw4 baseline serial` | `dirty_reads=0 non_repeatable_reads=0` |
+| | `timeout 35s ./hw4 baseline rr` | hangs (deadlock), stopped by the timeout |
+| Task 2 | `./hw4 oldest_first rr` | `10 of 10` writers done, `dirty_reads=0 non_repeatable_reads=0` |
+| | `./hw4 youngest_first rr` | same |
+| Task 3 | `./hw4-task4 task3 2` | `dirty_reads=0 non_repeatable_reads=0` (strategy 0, 1 or 2) |
+| Task 4 | `./hw4-task4 youngest eager rr` | `deadlocks=` > 0, `dirty_reads=0 non_repeatable_reads=0 verified=OK` |
+| | `./hw4-task4 youngest eager rr 10 40 150` | many deadlocks, `verified=OK` |
+
+Each run ends with one `[RESULT]` line that contains these values.
+
+Task 4 options: `./hw4-task4 <youngest|fewest_locks|requester> <eager|timeout:MS|periodic:MS> <rc|rr> [writers] [updates] [hot_set]`
+
+Benchmark of Tasks 2, 3 and 4 (optional, about 15 minutes): `./scripts/benchmark_hw4.sh`.
+Our results: [results/hw4/summary.md](results/hw4/summary.md).
+
+---
+
+## Homework 4: Concurrency Control, System Setting & Atomic Lock-Acquisition (Task 3)
 
 Author: Sohana
 Assigned Responsibilities: System Setting & Architecture Documentation, Task 3 (Atomic Lock-Acquisition Phase & Waiting Strategies)
@@ -85,6 +123,8 @@ Key Observation: As numQueriesPerTask increases from 50 to 200, each writer requ
 1. Open LockingTable.java.
 2. In main(), configure Writer.waitingStrategy (0, 1, or 2) and LockingTable.numQueriesPerTask.
 3. Run LockingTable.main().
+
+Without editing the code: `./hw4-task4 task3 <0|1|2> [writers] [updates]`, for example `./hw4-task4 task3 2 10 100`.
 
 ## Homework 4 — Isolation levels and timestamp-based deadlock avoidance (Yerosen)
 
