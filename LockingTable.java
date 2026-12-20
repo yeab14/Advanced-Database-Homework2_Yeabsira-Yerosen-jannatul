@@ -205,6 +205,24 @@ public class LockingTable {
 		return false;
 	}
 	
+	/**
+	 * [ADDED FOR TASK 4]
+	 * Timed row-lock acquisition that, unlike getReadLock()/getWriteLock(), reports an interrupt
+	 * to the caller instead of swallowing it. That is how a waiting deadlock victim is woken up.
+	 * A timeout of 0 tries once without waiting but still respects the fair queue.
+	 * The lock is not recorded in the transaction; the caller does that once it keeps the lock.
+	 */
+	public boolean tryAcquireRowLock(final int tid, final boolean exclusive, final long timeoutNanos)
+			throws InterruptedException {
+		return this.rowLocks[tid].tryAcquire(exclusive ? numTasks : 1, timeoutNanos,
+				java.util.concurrent.TimeUnit.NANOSECONDS);
+	}
+
+	/** [ADDED FOR TASK 4] True if nobody holds a read or write lock on the tuple (lock-leak check). */
+	public boolean isRowUnlocked(final int tid) {
+		return this.rowLocks[tid].availablePermits() == numTasks;
+	}
+
 	void upgrateReadToWriteLock(final int tid){
 		try {
 			Semaphore s = this.rowLocks[tid];
