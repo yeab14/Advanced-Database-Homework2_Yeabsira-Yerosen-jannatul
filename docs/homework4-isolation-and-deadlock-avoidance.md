@@ -98,6 +98,19 @@ writer that only needs one row can finish without waiting for another lock.
 With 100 updates, repeatable read deadlocked even with a single writer
 because the reader also participates in locking.
 
+A finer sweep (Yeabsira, 3 runs per setting, baseline repeatable read) shows where the limit is:
+
+| Updates per writer | 1 writer | 2 writers | 10 writers |
+|---:|---:|---:|---:|
+| 1 | 0 of 3 deadlocked | 0 of 3 | 0 of 3 |
+| 2 | 0 of 3 | 0 of 3 | 0 of 3 |
+| 5 | 3 of 3 | 3 of 3 | 3 of 3 |
+| 20 | 3 of 3 | 3 of 3 | 3 of 3 |
+
+So the answer to 1b depends on the updates per writer, not on the number of writers: with 1–2
+updates even 10 writers finish; with 5 or more updates even a single writer deadlocks with the
+reader, because the reader holds its read locks until both scans are done.
+
 In the one-writer repeatable-read run, the same waiting messages appeared
 repeatedly:
 

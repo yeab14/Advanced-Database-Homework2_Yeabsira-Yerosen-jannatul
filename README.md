@@ -38,93 +38,120 @@ Our results: [results/hw4/summary.md](results/hw4/summary.md).
 
 ## Homework 4: Concurrency Control, System Setting & Atomic Lock-Acquisition (Task 3)
 
-Author: Sohana
-Assigned Responsibilities: System Setting & Architecture Documentation, Task 3 (Atomic Lock-Acquisition Phase & Waiting Strategies)
+Author: Jannatul Ferdousi Sohana. Responsibilities: system setting, architecture documentation and Task 3.
 
-1. System Setting & Experimental Architecture
+### 1. System setting
 
-This project simulates and evaluates concurrency control mechanisms, SQL isolation levels, and deadlock-handling protocols using a multi-threaded in-memory database prototype implemented in Java (LockingTable).
+The project simulates and evaluates concurrency control, SQL isolation levels and deadlock handling
+with a multi-threaded in-memory database written in Java (`LockingTable`).
 
-1.1 Database Schema & Storage Model
+**Table.** One in-memory table (`tableData`) with 5,000,000 tuples (`numTuples`). Each tuple has
+three attributes:
 
-• Table Structure: A single in-memory table (tableData) initialized with 5,000,000 tuples (numTuples).
-• Tuple Attributes: Each tuple contains three attributes:
-	1. DATA_ID: Primary identifier (0 to 4,999,999).
-	2. DATA_VALUE: Randomly generated floating-point value (0.0 to 50.0).
-	3. MODIFIED_BY: Stores the ID of the last Writer transaction that updated the tuple (initialized to -1 / NOT_MODIFIED).
+1. `DATA_ID`: primary identifier (0 to 4,999,999).
+2. `DATA_VALUE`: random floating-point value (0.0 to 50.0).
+3. `MODIFIED_BY`: id of the last writer that updated the tuple (initially -1, `NOT_MODIFIED`).
 
-1.2 Transaction Workload
+**Workload.** A fixed thread pool (`ThreadPoolExecutor`) runs two kinds of transactions:
 
-The workload executes concurrently using a fixed thread pool (ThreadPoolExecutor) with two types of transactions:
-• Reader Transaction (Reader.java): A single analytical, read-only transaction that repeatedly performs two consecutive full-table scans until all writer tasks terminate. It measures read throughput and checks for concurrency anomalies:
-	• Dirty Reads (un_commited): Verifies whether a modified tuple belongs to an uncommitted writer (comitted == false).
-	• Non-Repeatable Reads (non_repeatable): Compares tuple values between the first and second scans.
-• Writer Transactions (Writer.java): Multiple concurrent update transactions (default: numTasks = 10). Each writer updates a unique, unordered array of randomly selected tuple IDs (ids_to_update, default: numQueriesPerTask = 100). Each update includes an artificial latency (ADDITIONAL_WRITE_COST = 10 ms) to emulate disk I/O cost.
+* **Reader** (`Reader.java`): one long, read-only transaction that scans the whole table twice and
+  repeats this until all writers are done. It counts:
+  * dirty reads (`un_commited`): a tuple modified by a writer that has not committed yet;
+  * non-repeatable reads (`non_repeatable`): a value that changed between the first and the second scan.
+* **Writers** (`Writer.java`): 10 concurrent update transactions by default (`numTasks`). Each writer
+  updates its own list of random, distinct tuple ids (`ids_to_update`, default
+  `numQueriesPerTask = 100`). Each update waits 10 ms (`ADDITIONAL_WRITE_COST`) to simulate disk I/O.
 
-1.3 Locking Mechanism & Simplifications
+**Locking.** Every tuple has a fair Java `Semaphore` (`rowLocks`) with `numTasks` permits:
 
-• Semaphore-Based Locking: Tuple-level concurrency control is managed via an array of fair Java Semaphore objects (rowLocks), initialized with numTasks permits per tuple:
-	• Shared Read Lock (getReadLock): Acquires 1 permit, allowing concurrent reads.
-	• Exclusive Write Lock (getWriteLock): Acquires all numTasks permits, guaranteeing exclusive write access.
-• Model Simplifications: Only READ and UPDATE operations are supported (no INSERT/DELETE, hence phantom reads are excluded), and basic lock acquisition/release primitives are pre-implemented.
+* read lock (`getReadLock`): 1 permit, so several readers can hold it;
+* write lock (`getWriteLock`): all `numTasks` permits, so the writer is alone.
 
-2. Task 3: Atomic Lock-Acquisition Phase
+Only reads and updates exist (no insert or delete, so no phantoms). Lock acquire and release are
+provided by the starter code.
 
+### 2. Task 3: atomic lock-acquisition phase
 
-2.1 Motivation & Approach
+#### 2.1 Idea
 
-In standard REPEATABLE_READ execution (Task 2), writers acquire locks incrementally while holding previously acquired locks, leading to circular wait conditions (deadlocks) and costly transaction rollbacks.
-To prevent deadlocks without rolling back partially executed writes, I implemented a two-phase Atomic Lock-Acquisition Protocol in Writer.java (update_atomic_locking()):
-1. Atomic Lock-Acquisition Phase: Before performing any tuple updates, a writer attempts to acquire all required write locks in ids_to_update using a non-blocking tryAcquire() wrapper (LockingTable.tryGetWriteLock()).
-2. All-or-Nothing Release: If even a single lock is unavailable, the writer immediately releases all locks acquired so far in that attempt (releaseWriteLock()), avoiding hold-and-wait deadlocks.
-3. Backoff & Retry: The thread backs off according to a configurable waiting strategy before retrying from scratch.
-4. Execution & Commit Phase: Once all locks are secured simultaneously, the writer safely performs all updates, sets comitted = true, and releases all locks.
-(Bug Fix Note: Resolved a java.lang.OutOfMemoryError in Reader.run() by calling this.begin_of_transaction() at the start of each scan loop so myReadLocks does not accumulate stale lock IDs across iterations.)
+In the baseline (Task 1) and in Task 2, a writer locks its tuples one by one and keeps the locks it
+already has while it waits for the next one. In Task 1 this leads to deadlocks; Task 2 resolves the
+conflicts by aborting and rolling back transactions.
 
-3. Code Changes Summary
+Task 3 removes the cause instead. `Writer.update_atomic_locking()` works in two phases:
 
-• LockingTable.java: Added tryGetWriteLock(int tid, Transaction t) for non-blocking exclusive lock acquisition using Semaphore.tryAcquire(numTasks).
-• Writer.java: Implemented update_atomic_locking() with three selectable backoff strategies (Writer.waitingStrategy) and integrated it into the REPEATABLE_READ execution path.
-• Reader.java: Added this.begin_of_transaction() inside the main while loop to clear stored read locks between full-table scans.
+1. **Lock phase.** The writer tries to get **all** write locks in `ids_to_update` without waiting
+   (`LockingTable.tryGetWriteLock()`, a non-blocking `tryAcquire`).
+2. **All or nothing.** If even one lock is taken, the writer releases every lock it got in this
+   attempt (`releaseWriteLock()`). So it never holds a lock while waiting: no hold-and-wait, no deadlock.
+3. **Wait and retry.** It waits according to the chosen strategy and starts the lock phase again.
+4. **Update phase.** With all locks held, it updates all tuples, sets `comitted = true` and releases
+   all locks.
 
-4. Experimental Evaluation (Task 3)
+Bug fix: `Reader.run()` ran out of memory (`java.lang.OutOfMemoryError`) because `myReadLocks` kept
+growing across scans. It now calls `begin_of_transaction()` at the start of each loop.
 
-All experiments were executed with numTasks = 10 under REPEATABLE_READ isolation. Across all runs, 0 deadlocks and 0 concurrency anomalies (no dirty reads or non-repeatable reads) occurred.
+#### 2.2 Code changes
 
-4.1 Comparison of Waiting Strategies (numQueriesPerTask = 100)
+* `LockingTable.java`: added `tryGetWriteLock(int tid, Transaction t)`, a non-blocking write lock
+  (`Semaphore.tryAcquire(numTasks)`).
+* `Writer.java`: added `update_atomic_locking()` with three waiting strategies
+  (`Writer.waitingStrategy`), used for `REPEATABLE_READ`.
+* `Reader.java`: calls `begin_of_transaction()` in the main loop to clear the stored read locks.
 
+### 3. Results (Task 3)
 
-Strategy ID	Waiting Strategy	Description	Total Execution Time (ms)	Reader Scans Completed	Anomalies Detected
-0
-	Constant Sleep	Fixed 10 ms sleep after failed lock attempt	2616.0 ms	2	0
-1
-	Random Sleep	Uniform random sleep (1–20 ms)	2621.0 ms	2	0
-2
-	Exponential Backoff	Exponential wait (\(2^{\text{attempt}}\) ms, capped at 200 ms) + jitter	5495.0 ms	14	0
+All runs: 10 writers, `REPEATABLE_READ`. No run deadlocked and no run had a dirty or
+non-repeatable read.
 
-Key Observation: Constant (2616 ms) and Random (2621 ms) backoff achieve the fastest writer completion time because writers aggressively retry and acquire locks quickly. However, Exponential Backoff yields a 7x higher reader throughput (14 full-table scans vs. 2), as backing off longer gives the long-running analytical Reader transaction windows to acquire read locks without starvation.
+#### 3.1 Waiting strategies (100 updates per writer)
 
-4.2 Scalability Across Varying Workload Sizes (waitingStrategy = 2)
+| Strategy | Wait after a failed attempt | Total time (ms) | Reader executions |
+|---|---|---:|---:|
+| 0: constant | 10 ms | 2,616 | 2 |
+| 1: random | uniform 1–20 ms | 2,621 | 2 |
+| 2: exponential backoff | 2^attempt ms, at most 200 ms, plus jitter | 5,495 | 14 |
 
-(Ready for direct comparison with Task 2 benchmark results)
+Single runs. A rerun on Yeabsira's laptop showed the same pattern: 3,427 / 3,526 / 6,624 ms.
 
-numQueriesPerTask	Task 3 Execution Time (ms)	Reader Scans Completed
-50
-	1629.0 ms	2
-100
-	5495.0 ms	14
-200
-	13285.0 ms	34
+**Do the strategies matter? Yes.** Constant and random waits are about equally fast. Exponential
+backoff takes about twice as long, because a writer that failed several times waits up to 200 ms,
+even when its locks are already free again.
 
-Key Observation: As numQueriesPerTask increases from 50 to 200, each writer requires more exclusive locks simultaneously, increasing lock contention with the full-table Reader scan. Exponential backoff gracefully prevents livelock/deadlock while scaling linearly with workload size.
+The reader counted more executions with exponential backoff (14 instead of 2). This is mainly
+because the run lasted longer: the reader repeats its two scans until all writers are done. It does
+not mean that the reader got faster. In the 5-run benchmark the reader completed 1–3 executions at
+100 updates.
 
-5. How to Run
+#### 3.2 Workload size and comparison with Task 2
 
-1. Open LockingTable.java.
-2. In main(), configure Writer.waitingStrategy (0, 1, or 2) and LockingTable.numQueriesPerTask.
-3. Run LockingTable.main().
+Exponential backoff (strategy 2), total time in ms. Our single run, and the median of 5 runs from the
+[benchmark](results/hw4/summary.md) (min–max in brackets):
 
-Without editing the code: `./hw4-task4 task3 <0|1|2> [writers] [updates]`, for example `./hw4-task4 task3 2 10 100`.
+| Updates per writer | Single run | Benchmark median | Task 2 oldest-first | Task 2 youngest-first |
+|---:|---:|---:|---:|---:|
+| 50 | 1,629 | 1,831 (1,764–5,279) | 2,304 | 2,859 |
+| 100 | 5,495 | 2,823 (2,701–3,823) | 3,399 | 2,804 |
+| 200 | 13,285 | 5,520 (4,931–16,477) | 5,518 | 4,798 |
+
+* The time grows with the number of locks per writer: a writer must find **all** its locks free at
+  the same moment, and that gets less likely the more locks it needs.
+* Task 3 is fastest of the three at 50 updates, equal to youngest-first at 100, and equal to
+  oldest-first at 200.
+* The spread is large: at 200 updates one of five runs took 16.5 s. The timing of the backoff decides
+  how often writers run into each other again.
+
+### 4. How to run
+
+Without changing the code:
+
+```bash
+./hw4-task4 task3 <strategy 0|1|2> [writers] [updates]
+./hw4-task4 task3 2 10 100
+```
+
+Or, as before: set `Writer.waitingStrategy` and `LockingTable.numQueriesPerTask` in
+`LockingTable.main()` and run it.
 
 ## Homework 4 — Isolation levels and timestamp-based deadlock avoidance (Yerosen)
 
